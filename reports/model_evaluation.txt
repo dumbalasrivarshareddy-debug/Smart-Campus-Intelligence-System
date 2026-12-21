@@ -1,0 +1,24 @@
+SMART CAMPUS AI - MODEL EVALUATION
+=============================================
+
+Model: classroom
+Training records: 11680
+Testing records: 2920
+MAE: 5.19
+RMSE: 6.85
+R2 Score: 0.898
+-----------------------------------
+Model: canteen
+Training records: 876
+Testing records: 219
+MAE: 15.03
+RMSE: 19.24
+R2 Score: 0.991
+-----------------------------------
+Model: electricity
+Training records: 28032
+Testing records: 7008
+MAE: 2.55
+RMSE: 3.19
+R2 Score: 0.99
+-----------------------------------

@@ -1,0 +1,224 @@
+
+const today = new Date().toISOString().split("T")[0];
+
+document.getElementById("currentDate").textContent =
+    new Date().toLocaleDateString();
+
+["classDate", "canteenDate", "energyDate", "scenarioDate"].forEach(id => {
+    document.getElementById(id).value = today;
+});
+
+
+// LOAD CAMPUS OVERVIEW
+
+async function loadOverview() {
+    try {
+        const response = await fetch("/api/overview");
+        const data = await response.json();
+
+        document.getElementById("avgOccupancy").textContent =
+            data.average_occupancy;
+
+        document.getElementById("avgMeals").textContent =
+            data.average_meals;
+
+        document.getElementById("avgEnergy").textContent =
+            data.average_energy;
+
+        new Chart(document.getElementById("recordsChart"), {
+            type: "bar",
+            data: {
+                labels: [
+                    "Classroom",
+                    "Canteen",
+                    "Electricity"
+                ],
+                datasets: [{
+                    label: "Dataset Records",
+                    data: [
+                        data.classroom_records,
+                        data.canteen_records,
+                        data.electricity_records
+                    ],
+                    backgroundColor: [
+                        "#4776ed",
+                        "#21b994",
+                        "#f2a64a"
+                    ],
+                    borderRadius: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false
+            }
+        });
+
+    } catch (error) {
+        console.error("Overview error:", error);
+    }
+}
+
+
+// COMMON API REQUEST
+
+async function sendPrediction(url, payload, resultId) {
+    const resultBox = document.getElementById(resultId);
+
+    resultBox.textContent = "AI model is calculating...";
+
+    try {
+        const response = await fetch(url, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(payload)
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            throw new Error(data.error || "Prediction failed");
+        }
+
+        resultBox.textContent =
+            `Predicted result: ${data.prediction} ${data.unit}`;
+
+    } catch (error) {
+        resultBox.textContent = "Error: " + error.message;
+    }
+}
+
+
+// CLASSROOM PREDICTION
+
+document.getElementById("classroomForm").addEventListener(
+    "submit", function(event) {
+
+        event.preventDefault();
+
+        const payload = {
+            room_id: document.getElementById("roomId").value,
+            capacity: document.getElementById("capacity").value,
+            date: document.getElementById("classDate").value,
+            time_slot: document.getElementById("timeSlot").value,
+            hour: document.getElementById("classHour").value,
+            is_exam: document.getElementById("classExam").value,
+            is_event: document.getElementById("classEvent").value
+        };
+
+        sendPrediction(
+            "/api/predict/classroom",
+            payload,
+            "classroomResult"
+        );
+    }
+);
+
+
+// CANTEEN PREDICTION
+
+document.getElementById("canteenForm").addEventListener(
+    "submit", function(event) {
+
+        event.preventDefault();
+
+        const payload = {
+            date: document.getElementById("canteenDate").value,
+            meal_type: document.getElementById("mealType").value,
+            student_attendance: document.getElementById("attendance").value,
+            temperature: document.getElementById("temperature").value,
+            is_exam: document.getElementById("canteenExam").value,
+            is_event: document.getElementById("canteenEvent").value
+        };
+
+        sendPrediction(
+            "/api/predict/canteen",
+            payload,
+            "canteenResult"
+        );
+    }
+);
+
+
+// ELECTRICITY PREDICTION
+
+document.getElementById("electricityForm").addEventListener(
+    "submit", function(event) {
+
+        event.preventDefault();
+
+        const payload = {
+            building: document.getElementById("building").value,
+            date: document.getElementById("energyDate").value,
+            hour: document.getElementById("energyHour").value,
+            occupancy: document.getElementById("energyOccupancy").value,
+            temperature: document.getElementById("energyTemperature").value,
+            is_event: document.getElementById("energyEvent").value
+        };
+
+        sendPrediction(
+            "/api/predict/electricity",
+            payload,
+            "electricityResult"
+        );
+    }
+);
+
+
+// WHAT-IF SIMULATOR
+
+document.getElementById("simulateButton").addEventListener(
+    "click", async function() {
+
+        const resultBox =
+            document.getElementById("simulationResult");
+
+        resultBox.textContent = "Running campus simulation...";
+
+        try {
+            const response = await fetch("/api/simulator", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    scenario: document.getElementById("scenario").value,
+                    date: document.getElementById("scenarioDate").value
+                })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok || !data.success) {
+                throw new Error(data.error || "Simulation failed");
+            }
+
+            resultBox.innerHTML = `
+                <div>
+                    Classroom Students
+                    <strong>${data.classroom_students}</strong>
+                </div>
+
+                <div>
+                    Canteen Meals
+                    <strong>${data.canteen_meals}</strong>
+                </div>
+
+                <div>
+                    Electricity kWh
+                    <strong>${data.electricity_kwh}</strong>
+                </div>
+            `;
+
+        } catch (error) {
+            resultBox.textContent = "Error: " + error.message;
+        }
+    }
+);
+
+
+// START DASHBOARD
+
+loadOverview();
