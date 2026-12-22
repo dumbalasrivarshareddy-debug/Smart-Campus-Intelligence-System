@@ -6,9 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Smart Campus Intelligence System</title>
 
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='css/style.css') }}">
-
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 
@@ -24,6 +22,8 @@
         <a href="#canteen">Canteen AI</a>
         <a href="#electricity">Energy AI</a>
         <a href="#simulator">What-If Simulator</a>
+        <a href="#campus-heatmap">Campus Heatmap</a>
+        <a href="#smart-alerts">Smart Alerts</a>
     </nav>
 
     <div class="sidebar-bottom">
@@ -32,7 +32,6 @@
     </div>
 </div>
 
-
 <main class="main-content">
 
     <header class="topbar">
@@ -40,22 +39,17 @@
             <h1>Campus Intelligence Dashboard</h1>
             <p>AI-powered campus resource prediction</p>
         </div>
-
         <div class="date-display" id="currentDate"></div>
     </header>
 
-
     <!-- OVERVIEW -->
-
     <section id="overview">
-
         <div class="section-heading">
             <h2>Campus Overview</h2>
             <p>Historical dataset statistics</p>
         </div>
 
         <div class="stats-grid">
-
             <div class="stat-card">
                 <p>Average Classroom Occupancy</p>
                 <h2 id="avgOccupancy">--</h2>
@@ -73,30 +67,23 @@
                 <h2 id="avgEnergy">--</h2>
                 <span>kWh</span>
             </div>
-
         </div>
 
         <div class="chart-card">
             <h3>Campus Dataset Records</h3>
             <canvas id="recordsChart"></canvas>
         </div>
-
     </section>
 
-
-    <!-- CLASSROOM -->
-
+    <!-- CLASSROOM AI -->
     <section id="classroom">
-
         <div class="section-heading">
             <h2>Classroom Occupancy Prediction</h2>
             <p>Predict expected students in a classroom</p>
         </div>
 
         <div class="prediction-card">
-
             <form id="classroomForm">
-
                 <label>Room ID</label>
                 <select id="roomId">
                     <option>R101</option>
@@ -110,8 +97,7 @@
                 </select>
 
                 <label>Room Capacity</label>
-                <input type="number" id="capacity"
-                       value="60" min="1" required>
+                <input type="number" id="capacity" value="60" min="1" required>
 
                 <label>Date</label>
                 <input type="date" id="classDate" required>
@@ -124,8 +110,7 @@
                 </select>
 
                 <label>Hour (0–23)</label>
-                <input type="number" id="classHour"
-                       value="9" min="0" max="23" required>
+                <input type="number" id="classHour" value="9" min="0" max="23" required>
 
                 <label>Exam Day?</label>
                 <select id="classExam">
@@ -140,30 +125,23 @@
                 </select>
 
                 <button type="submit">Predict Occupancy</button>
-
             </form>
 
             <div class="result-box" id="classroomResult">
                 Prediction will appear here.
             </div>
-
         </div>
     </section>
 
-
-    <!-- CANTEEN -->
-
+    <!-- CANTEEN AI -->
     <section id="canteen">
-
         <div class="section-heading">
             <h2>Canteen Food Demand Prediction</h2>
             <p>Estimate how many meals are required</p>
         </div>
 
         <div class="prediction-card">
-
             <form id="canteenForm">
-
                 <label>Date</label>
                 <input type="date" id="canteenDate" required>
 
@@ -175,12 +153,10 @@
                 </select>
 
                 <label>Expected Student Attendance</label>
-                <input type="number" id="attendance"
-                       value="300" min="0" required>
+                <input type="number" id="attendance" value="300" min="0" required>
 
                 <label>Temperature (°C)</label>
-                <input type="number" id="temperature"
-                       value="28" required>
+                <input type="number" id="temperature" value="28" required>
 
                 <label>Exam Day?</label>
                 <select id="canteenExam">
@@ -195,30 +171,23 @@
                 </select>
 
                 <button type="submit">Predict Food Demand</button>
-
             </form>
 
             <div class="result-box" id="canteenResult">
                 Prediction will appear here.
             </div>
-
         </div>
     </section>
 
-
-    <!-- ELECTRICITY -->
-
+    <!-- ELECTRICITY AI -->
     <section id="electricity">
-
         <div class="section-heading">
             <h2>Electricity Consumption Prediction</h2>
             <p>Estimate energy usage for a campus building</p>
         </div>
 
         <div class="prediction-card">
-
             <form id="electricityForm">
-
                 <label>Building</label>
                 <select id="building">
                     <option>Main Block</option>
@@ -231,16 +200,13 @@
                 <input type="date" id="energyDate" required>
 
                 <label>Hour (0–23)</label>
-                <input type="number" id="energyHour"
-                       value="10" min="0" max="23" required>
+                <input type="number" id="energyHour" value="10" min="0" max="23" required>
 
                 <label>Expected Occupancy</label>
-                <input type="number" id="energyOccupancy"
-                       value="200" min="0" required>
+                <input type="number" id="energyOccupancy" value="200" min="0" required>
 
                 <label>Temperature (°C)</label>
-                <input type="number" id="energyTemperature"
-                       value="28" required>
+                <input type="number" id="energyTemperature" value="28" required>
 
                 <label>Campus Event?</label>
                 <select id="energyEvent">
@@ -249,30 +215,23 @@
                 </select>
 
                 <button type="submit">Predict Electricity</button>
-
             </form>
 
             <div class="result-box" id="electricityResult">
                 Prediction will appear here.
             </div>
-
         </div>
     </section>
 
-
-    <!-- SIMULATOR -->
-
+    <!-- WHAT-IF SIMULATOR -->
     <section id="simulator">
-
         <div class="section-heading">
             <h2>What-If Campus Simulator</h2>
             <p>Explore different campus scenarios</p>
         </div>
 
         <div class="prediction-card">
-
             <label>Select Campus Scenario</label>
-
             <select id="scenario">
                 <option value="normal">Normal Day</option>
                 <option value="exam">Exam Day</option>
@@ -283,18 +242,64 @@
             <label>Date</label>
             <input type="date" id="scenarioDate">
 
-            <button id="simulateButton">
-                Run Campus Simulation
-            </button>
+            <button id="simulateButton">Run Campus Simulation</button>
 
             <div class="simulation-results" id="simulationResult">
                 Simulation results will appear here.
             </div>
-
         </div>
-
     </section>
 
+    <!-- CAMPUS HEATMAP -->
+    <section id="campus-heatmap">
+        <div class="section-heading">
+            <h2>Campus Intelligence Heatmap</h2>
+            <p>Monitor classroom occupancy, canteen crowd and electricity usage across campus zones.</p>
+        </div>
+
+        <div class="heatmap-summary">
+            <div class="heatmap-summary-card">
+                <h3>Total Campus Zones</h3>
+                <strong id="totalZones">0</strong>
+            </div>
+
+            <div class="heatmap-summary-card">
+                <h3>High Occupancy Zones</h3>
+                <strong id="highZones">0</strong>
+            </div>
+        </div>
+
+        <div id="campusHeatmap" class="heatmap-container"></div>
+    </section>
+
+    <!-- SMART CAMPUS ALERTS -->
+    <section id="smart-alerts">
+        <div class="section-heading">
+            <h2>Smart Campus Alerts</h2>
+            <p>Automatic monitoring of campus conditions</p>
+        </div>
+
+        <div class="alert-summary">
+            <div class="alert-stat">
+                <h3>Total Alerts</h3>
+                <strong id="totalAlerts">0</strong>
+            </div>
+
+            <div class="alert-stat">
+                <h3>Critical Alerts</h3>
+                <strong id="criticalAlerts">0</strong>
+            </div>
+
+            <div class="alert-stat">
+                <h3>Warnings</h3>
+                <strong id="warningAlerts">0</strong>
+            </div>
+        </div>
+
+        <div id="alertsContainer" class="alerts-container">
+            <p>Loading campus alerts...</p>
+        </div>
+    </section>
 
     <footer>
         Smart Campus Intelligence System | AIML Project
@@ -302,7 +307,10 @@
 
 </main>
 
+<!-- JAVASCRIPT FILES -->
 <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+<script src="{{ url_for('static', filename='js/heatmap.js') }}"></script>
+<script src="{{ url_for('static', filename='js/alerts.js') }}"></script>
 
 </body>
 </html>
