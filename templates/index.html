@@ -87,16 +87,15 @@
             <form id="classroomForm">
                 <label>Room ID</label>
                 <select id="roomId">
-                    <option>R101</option>
-                    <option>R102</option>
-                    <option>R103</option>
-                    <option>R104</option>
-                    <option>R105</option>
-                    <option>R106</option>
-                    <option>R107</option>
-                    <option>R108</option>
+                    <option value="Room_101">Room 101</option>
+                    <option value="Room_102">Room 102</option>
+                    <option value="Room_103">Room 103</option>
+                    <option value="Room_104">Room 104</option>
+                    <option value="Lab_201">Lab 201</option>
+                    <option value="Lab_202">Lab 202</option>
+                    <option value="Seminar_Hall">Seminar Hall</option>
+                    <option value="Room_301">Room 301</option>
                 </select>
-
                 <label>Room Capacity</label>
                 <input type="number" id="capacity" value="60" min="1" required>
 
@@ -105,9 +104,11 @@
 
                 <label>Time Slot</label>
                 <select id="timeSlot">
-                    <option>Morning</option>
-                    <option>Afternoon</option>
-                    <option>Evening</option>
+                    <option value="09:00">09:00 AM</option>
+                    <option value="10:00">10:00 AM</option>
+                    <option value="11:00">11:00 AM</option>
+                    <option value="12:00">12:00 PM</option>
+                    <option value="14:00">02:00 PM</option>
                 </select>
 
                 <label>Hour (0–23)</label>
@@ -190,12 +191,12 @@
         <div class="prediction-card">
             <form id="electricityForm">
                 <label>Building</label>
-                <select id="building">
-                    <option>Main Block</option>
-                    <option>Library</option>
-                    <option>Computer Lab</option>
-                    <option>Admin Block</option>
-                </select>
+                    <select id="building">
+                        <option value="Academic_Block">Academic Block</option>
+                        <option value="Library">Library</option>
+                        <option value="Computer_Lab">Computer Lab</option>
+                        <option value="Administration">Administration</option>
+                    </select>
 
                 <label>Date</label>
                 <input type="date" id="energyDate" required>

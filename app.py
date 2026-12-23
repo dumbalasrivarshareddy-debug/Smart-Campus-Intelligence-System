@@ -28,7 +28,7 @@ def load_model(filename):
 
     if not model_path.exists():
         raise FileNotFoundError(
-            f"Model not found: {model_path}. "
+            f"Model not found: {filename}. "
             "Run python scripts/train_models.py first."
         )
 
@@ -48,9 +48,7 @@ def load_dataset(filename):
     file_path = DATA_DIR / filename
 
     if not file_path.exists():
-        raise FileNotFoundError(
-            f"Dataset not found: {file_path}"
-        )
+        raise FileNotFoundError(f"Dataset not found: {filename}")
 
     return pd.read_csv(file_path)
 
@@ -61,8 +59,62 @@ electricity_data = load_dataset("electricity_clean.csv")
 
 
 # -------------------------------------------------
-# 4. HELPER FUNCTIONS
+# 4. VALIDATION HELPERS
 # -------------------------------------------------
+
+ROOMS = [
+    "Room_101", "Room_102", "Room_103", "Room_104",
+    "Lab_201", "Lab_202", "Seminar_Hall", "Room_301"
+]
+
+TIME_SLOTS = ["09:00", "10:00", "11:00", "12:00", "14:00"]
+
+BUILDINGS = [
+    "Academic_Block", "Library",
+    "Computer_Lab", "Administration"
+]
+
+MEALS = ["Breakfast", "Lunch", "Snacks"]
+
+
+def validate_flag(value, field_name):
+    if value not in (0, 1, False, True):
+        raise ValueError(f"{field_name} must be 0 or 1")
+    return int(value)
+
+
+def validate_number(value, field_name, minimum, maximum):
+    number = float(value)
+
+    if not minimum <= number <= maximum:
+        raise ValueError(
+            f"{field_name} must be between {minimum} and {maximum}"
+        )
+
+    return number
+
+
+def validate_choice(value, field_name, allowed_values):
+    if value not in allowed_values:
+        raise ValueError(
+            f"Invalid {field_name}. Allowed values: {allowed_values}"
+        )
+    return value
+
+
+def get_day_features(date_value):
+    date = pd.to_datetime(date_value, errors="raise")
+
+    if pd.isna(date):
+        raise ValueError("Invalid date")
+
+    return {
+        "day_of_week": date.dayofweek,
+        "is_weekend": int(date.dayofweek >= 5),
+        "month": date.month,
+        "day_of_month": date.day
+    }
+
 
 def predict_value(model, data):
     input_df = pd.DataFrame([data])
@@ -71,15 +123,13 @@ def predict_value(model, data):
     return max(0, round(float(prediction), 2))
 
 
-def get_day_features(date_value):
-    date = pd.to_datetime(date_value)
+def get_request_data():
+    data = request.get_json(silent=True)
 
-    return {
-        "day_of_week": date.dayofweek,
-        "is_weekend": int(date.dayofweek >= 5),
-        "month": date.month,
-        "day_of_month": date.day
-    }
+    if not isinstance(data, dict):
+        raise ValueError("Please provide valid JSON input")
+
+    return data
 
 
 # -------------------------------------------------
@@ -98,29 +148,19 @@ def home():
 @app.route("/api/overview")
 def overview():
 
-    classroom_count = len(classroom_data)
-    canteen_count = len(canteen_data)
-    electricity_count = len(electricity_data)
-
-    avg_occupancy = round(
-        classroom_data["actual_students"].mean(), 2
-    )
-
-    avg_meals = round(
-        canteen_data["meals_demanded"].mean(), 2
-    )
-
-    avg_energy = round(
-        electricity_data["energy_kwh"].mean(), 2
-    )
-
     return jsonify({
-        "classroom_records": classroom_count,
-        "canteen_records": canteen_count,
-        "electricity_records": electricity_count,
-        "average_occupancy": avg_occupancy,
-        "average_meals": avg_meals,
-        "average_energy": avg_energy
+        "classroom_records": len(classroom_data),
+        "canteen_records": len(canteen_data),
+        "electricity_records": len(electricity_data),
+        "average_occupancy": round(
+            classroom_data["actual_students"].mean(), 2
+        ),
+        "average_meals": round(
+            canteen_data["meals_demanded"].mean(), 2
+        ),
+        "average_energy": round(
+            electricity_data["energy_kwh"].mean(), 2
+        )
     })
 
 
@@ -131,45 +171,57 @@ def overview():
 @app.route("/api/predict/classroom", methods=["POST"])
 def predict_classroom():
 
-    data = request.get_json(silent=True) or {}
-
     try:
+        data = get_request_data()
+
+        room = validate_choice(
+            data.get("room_id", "Room_101"), "room_id", ROOMS
+        )
+
+        capacity = int(validate_number(
+            data.get("capacity", 60), "capacity", 1, 120
+        ))
+
+        time_slot = validate_choice(
+            data.get("time_slot", "09:00"),
+            "time_slot", TIME_SLOTS
+        )
+
+        hour = int(validate_number(
+            data.get("hour", 9), "hour", 9, 14
+        ))
+
+        if hour not in [9, 10, 11, 12, 14]:
+            raise ValueError("Hour must be 9, 10, 11, 12 or 14")
+
         date_features = get_day_features(
             data.get("date", datetime.today().date().isoformat())
         )
 
         input_data = {
-            "room_id": data.get("room_id", "R101"),
-            "capacity": int(data.get("capacity", 60)),
-            "time_slot": data.get("time_slot", "Morning"),
-            "day_of_week": date_features["day_of_week"],
-            "is_weekend": date_features["is_weekend"],
-            "is_exam": int(data.get("is_exam", 0)),
-            "is_event": int(data.get("is_event", 0)),
-            "hour": int(data.get("hour", 9)),
-            "month": date_features["month"],
-            "day_of_month": date_features["day_of_month"]
+            "room_id": room,
+            "capacity": capacity,
+            "time_slot": time_slot,
+            **date_features,
+            "is_exam": validate_flag(data.get("is_exam", 0), "is_exam"),
+            "is_event": validate_flag(data.get("is_event", 0), "is_event"),
+            "hour": hour
         }
 
-        prediction = predict_value(
-            classroom_model, input_data
-        )
-
-        prediction = min(
-            prediction, input_data["capacity"]
-        )
+        prediction = predict_value(classroom_model, input_data)
+        prediction = min(prediction, capacity)
 
         return jsonify({
             "success": True,
             "prediction": prediction,
             "unit": "students",
-            "room": input_data["room_id"]
+            "room": room
         })
 
-    except (ValueError, TypeError) as error:
+    except (ValueError, TypeError, OverflowError):
         return jsonify({
             "success": False,
-            "error": str(error)
+            "error": "Invalid classroom input. Check room, capacity, date and other values."
         }), 400
 
 
@@ -180,42 +232,48 @@ def predict_classroom():
 @app.route("/api/predict/canteen", methods=["POST"])
 def predict_canteen():
 
-    data = request.get_json(silent=True) or {}
-
     try:
+        data = get_request_data()
+
+        meal_type = validate_choice(
+            data.get("meal_type", "Lunch"), "meal_type", MEALS
+        )
+
+        attendance = int(validate_number(
+            data.get("student_attendance", 300),
+            "student_attendance", 0, 1000
+        ))
+
+        temperature = validate_number(
+            data.get("temperature", 28), "temperature", -10, 60
+        )
+
         date_features = get_day_features(
             data.get("date", datetime.today().date().isoformat())
         )
 
         input_data = {
-            "day_of_week": date_features["day_of_week"],
-            "is_weekend": date_features["is_weekend"],
-            "meal_type": data.get("meal_type", "Lunch"),
-            "student_attendance": int(
-                data.get("student_attendance", 300)
-            ),
-            "is_event": int(data.get("is_event", 0)),
-            "is_exam": int(data.get("is_exam", 0)),
-            "temperature": float(data.get("temperature", 28)),
-            "month": date_features["month"],
-            "day_of_month": date_features["day_of_month"]
+            **date_features,
+            "meal_type": meal_type,
+            "student_attendance": attendance,
+            "is_event": validate_flag(data.get("is_event", 0), "is_event"),
+            "is_exam": validate_flag(data.get("is_exam", 0), "is_exam"),
+            "temperature": temperature
         }
 
-        prediction = predict_value(
-            canteen_model, input_data
-        )
+        prediction = predict_value(canteen_model, input_data)
 
         return jsonify({
             "success": True,
             "prediction": prediction,
             "unit": "meals",
-            "meal_type": input_data["meal_type"]
+            "meal_type": meal_type
         })
 
-    except (ValueError, TypeError) as error:
+    except (ValueError, TypeError, OverflowError):
         return jsonify({
             "success": False,
-            "error": str(error)
+            "error": "Invalid canteen input. Check meal type, attendance, date and temperature."
         }), 400
 
 
@@ -226,40 +284,52 @@ def predict_canteen():
 @app.route("/api/predict/electricity", methods=["POST"])
 def predict_electricity():
 
-    data = request.get_json(silent=True) or {}
-
     try:
+        data = get_request_data()
+
+        building = validate_choice(
+            data.get("building", "Academic_Block"),
+            "building", BUILDINGS
+        )
+
+        hour = int(validate_number(
+            data.get("hour", 10), "hour", 0, 23
+        ))
+
+        occupancy = int(validate_number(
+            data.get("occupancy", 200), "occupancy", 0, 1000
+        ))
+
+        temperature = validate_number(
+            data.get("temperature", 28), "temperature", -10, 60
+        )
+
         date_features = get_day_features(
             data.get("date", datetime.today().date().isoformat())
         )
 
         input_data = {
-            "building": data.get("building", "Main Block"),
-            "hour": int(data.get("hour", 10)),
-            "day_of_week": date_features["day_of_week"],
-            "is_weekend": date_features["is_weekend"],
-            "is_event": int(data.get("is_event", 0)),
-            "temperature": float(data.get("temperature", 28)),
-            "occupancy": int(data.get("occupancy", 200)),
-            "month": date_features["month"],
-            "day_of_month": date_features["day_of_month"]
+            "building": building,
+            "hour": hour,
+            **date_features,
+            "is_event": validate_flag(data.get("is_event", 0), "is_event"),
+            "temperature": temperature,
+            "occupancy": occupancy
         }
 
-        prediction = predict_value(
-            electricity_model, input_data
-        )
+        prediction = predict_value(electricity_model, input_data)
 
         return jsonify({
             "success": True,
             "prediction": prediction,
             "unit": "kWh",
-            "building": input_data["building"]
+            "building": building
         })
 
-    except (ValueError, TypeError) as error:
+    except (ValueError, TypeError, OverflowError):
         return jsonify({
             "success": False,
-            "error": str(error)
+            "error": "Invalid electricity input. Check building, hour, occupancy, date and temperature."
         }), 400
 
 
@@ -270,9 +340,9 @@ def predict_electricity():
 @app.route("/api/simulator", methods=["POST"])
 def simulator():
 
-    data = request.get_json(silent=True) or {}
-
     try:
+        data = get_request_data()
+
         scenario = data.get("scenario", "normal")
 
         scenarios = {
@@ -299,25 +369,20 @@ def simulator():
         }
 
         if scenario not in scenarios:
-            return jsonify({
-                "success": False,
-                "error": "Invalid scenario"
-            }), 400
+            raise ValueError("Invalid scenario")
 
         settings = scenarios[scenario]
-
-        attendance = int(
-            300 * settings["attendance_factor"]
-        )
 
         date_features = get_day_features(
             data.get("date", datetime.today().date().isoformat())
         )
 
+        attendance = int(300 * settings["attendance_factor"])
+
         classroom_input = {
-            "room_id": "R101",
+            "room_id": "Room_101",
             "capacity": 60,
-            "time_slot": "Morning",
+            "time_slot": "09:00",
             **date_features,
             "is_exam": settings["is_exam"],
             "is_event": settings["is_event"],
@@ -328,20 +393,15 @@ def simulator():
             classroom_model, classroom_input
         )
 
-        classroom_prediction = min(
-            classroom_prediction, 60
-        )
+        classroom_prediction = min(classroom_prediction, 60)
 
         canteen_input = {
-            "day_of_week": date_features["day_of_week"],
-            "is_weekend": date_features["is_weekend"],
+            **date_features,
             "meal_type": "Lunch",
             "student_attendance": attendance,
             "is_event": settings["is_event"],
             "is_exam": settings["is_exam"],
-            "temperature": 28,
-            "month": date_features["month"],
-            "day_of_month": date_features["day_of_month"]
+            "temperature": 28
         }
 
         canteen_prediction = predict_value(
@@ -349,15 +409,12 @@ def simulator():
         )
 
         electricity_input = {
-            "building": "Main Block",
+            "building": "Academic_Block",
             "hour": 10,
-            "day_of_week": date_features["day_of_week"],
-            "is_weekend": date_features["is_weekend"],
+            **date_features,
             "is_event": settings["is_event"],
             "temperature": 28,
-            "occupancy": attendance,
-            "month": date_features["month"],
-            "day_of_month": date_features["day_of_month"]
+            "occupancy": attendance
         }
 
         electricity_prediction = predict_value(
@@ -372,10 +429,10 @@ def simulator():
             "electricity_kwh": electricity_prediction
         })
 
-    except (ValueError, TypeError) as error:
+    except (ValueError, TypeError, OverflowError):
         return jsonify({
             "success": False,
-            "error": str(error)
+            "error": "Invalid simulator input. Check the scenario and date."
         }), 400
 
 
@@ -386,11 +443,20 @@ def simulator():
 @app.route("/api/health")
 def health():
 
+    models_loaded = all(
+        model is not None
+        for model in [
+            classroom_model,
+            canteen_model,
+            electricity_model
+        ]
+    )
+
     return jsonify({
-        "status": "running",
+        "status": "running" if models_loaded else "error",
         "message": "Smart Campus AI Backend is working!",
-        "models_loaded": 3
-    })
+        "models_loaded": 3 if models_loaded else 0
+    }), 200 if models_loaded else 503
 
 
 # -------------------------------------------------
