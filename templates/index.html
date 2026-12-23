@@ -44,37 +44,117 @@
     </header>
 
     <!-- OVERVIEW -->
-    <section id="overview">
+   
+<!-- OVERVIEW -->
+<section id="overview">
+    <div class="section-heading">
+        <h2>Campus Overview</h2>
+        <p>AI-powered insights from campus datasets</p>
+    </div>
+
+    <div class="stats-grid">
+
+        <div class="stat-card overview-card occupancy-card">
+            <div class="stat-top">
+                <div>
+                    <p>Average Classroom Occupancy</p>
+                    <h2 id="avgOccupancy">--</h2>
+                    <span>Students per record</span>
+                </div>
+                <div class="stat-icon">🏫</div>
+            </div>
+            <div class="stat-footer">
+                <span>📊 Classroom Dataset</span>
+                <strong id="classroomRecords">-- Records</strong>
+            </div>
+        </div>
+
+        <div class="stat-card overview-card canteen-card">
+            <div class="stat-top">
+                <div>
+                    <p>Average Canteen Demand</p>
+                    <h2 id="avgMeals">--</h2>
+                    <span>Meals per record</span>
+                </div>
+                <div class="stat-icon">🍽️</div>
+            </div>
+            <div class="stat-footer">
+                <span>📊 Canteen Dataset</span>
+                <strong id="canteenRecords">-- Records</strong>
+            </div>
+        </div>
+
+        <div class="stat-card overview-card energy-card">
+            <div class="stat-top">
+                <div>
+                    <p>Average Electricity Usage</p>
+                    <h2 id="avgEnergy">--</h2>
+                    <span>Energy per record</span>
+                </div>
+                <div class="stat-icon">⚡</div>
+            </div>
+            <div class="stat-footer">
+                <span>📊 Electricity Dataset</span>
+                <strong id="electricityRecords">-- Records</strong>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="chart-card">
+        <h3>Campus Dataset Records</h3>
+        <p class="chart-description">
+            Total historical records across campus resources
+        </p>
+        <canvas id="recordsChart"></canvas>
+    </div>
+        <!-- CAMPUS RESOURCE UTILIZATION -->
+
+    <div class="resource-summary">
         <div class="section-heading">
-            <h2>Campus Overview</h2>
-            <p>Historical dataset statistics</p>
+            <h2>Campus Resource Utilization</h2>
+            <p>Average resource usage based on historical campus data</p>
         </div>
 
-        <div class="stats-grid">
-            <div class="stat-card">
-                <p>Average Classroom Occupancy</p>
-                <h2 id="avgOccupancy">--</h2>
-                <span>Students</span>
+        <div class="resource-grid">
+
+            <div class="resource-card">
+                <div class="resource-info">
+                    <span>🏫 Classroom Occupancy</span>
+                    <strong id="classroomUsage">--</strong>
+                </div>
+                <div class="resource-track">
+                    <div class="resource-fill classroom-fill" id="classroomBar"></div>
+                </div>
+                <p>Average students per classroom record</p>
             </div>
 
-            <div class="stat-card">
-                <p>Average Canteen Demand</p>
-                <h2 id="avgMeals">--</h2>
-                <span>Meals</span>
+            <div class="resource-card">
+                <div class="resource-info">
+                    <span>🍽️ Canteen Demand</span>
+                    <strong id="canteenUsage">--</strong>
+                </div>
+                <div class="resource-track">
+                    <div class="resource-fill canteen-fill" id="canteenBar"></div>
+                </div>
+                <p>Average meals demanded per record</p>
             </div>
 
-            <div class="stat-card">
-                <p>Average Electricity Usage</p>
-                <h2 id="avgEnergy">--</h2>
-                <span>kWh</span>
+            <div class="resource-card">
+                <div class="resource-info">
+                    <span>⚡ Electricity Usage</span>
+                    <strong id="energyUsage">--</strong>
+                </div>
+                <div class="resource-track">
+                    <div class="resource-fill energy-fill" id="energyBar"></div>
+                </div>
+                <p>Average electricity consumption in kWh</p>
             </div>
+
         </div>
+    </div>
+</section>
 
-        <div class="chart-card">
-            <h3>Campus Dataset Records</h3>
-            <canvas id="recordsChart"></canvas>
-        </div>
-    </section>
 
     <!-- CLASSROOM AI -->
     <section id="classroom">
@@ -253,6 +333,8 @@
     </section>
 
 <!-- SMART CAMPUS INSIGHTS -->
+
+<!-- SMART CAMPUS INSIGHTS -->
 <section id="smart-insights">
 
     <div class="section-heading">
@@ -260,10 +342,11 @@
         <p>Intelligent suggestions based on AI predictions</p>
     </div>
 
+    <!-- AI INSIGHT CARDS -->
     <div class="insights-grid">
 
         <div class="insight-card">
-            <div class="insight-icon">🎓</div>
+            <div class="insight-icon">Classroom</div>
             <h3>Classroom Insights</h3>
             <p id="classroomInsight">
                 Run classroom prediction to receive recommendations.
@@ -271,7 +354,7 @@
         </div>
 
         <div class="insight-card">
-            <div class="insight-icon">🍽️</div>
+            <div class="insight-icon">Canteen</div>
             <h3>Canteen Insights</h3>
             <p id="canteenInsight">
                 Run canteen prediction to receive recommendations.
@@ -279,7 +362,7 @@
         </div>
 
         <div class="insight-card">
-            <div class="insight-icon">⚡</div>
+            <div class="insight-icon">Energy</div>
             <h3>Energy Insights</h3>
             <p id="energyInsight">
                 Run electricity prediction to receive recommendations.
@@ -288,14 +371,78 @@
 
     </div>
 
+    <!-- CAMPUS EFFICIENCY SUGGESTIONS -->
     <div class="insights-footer">
         <h3>Campus Efficiency Suggestions</h3>
+
         <div id="overallInsight">
             Predictions will generate campus efficiency suggestions.
         </div>
     </div>
 
+    <!-- AI MODEL PERFORMANCE -->
+    <div class="model-performance">
+
+        <div class="section-heading">
+            <h2>AI Model Performance</h2>
+            <p>Evaluation results on held-out test datasets</p>
+        </div>
+
+        <div class="performance-grid">
+
+            <div class="performance-card">
+                <h3>Classroom Model</h3>
+                <p>Mean Absolute Error</p>
+                <strong>5.19</strong>
+                <span>RMSE: 6.85 | R²: 0.898</span>
+            </div>
+
+            <div class="performance-card">
+                <h3>Canteen Model</h3>
+                <p>Mean Absolute Error</p>
+                <strong>15.03</strong>
+                <span>RMSE: 19.24 | R²: 0.991</span>
+            </div>
+
+            <div class="performance-card">
+                <h3>Electricity Model</h3>
+                <p>Mean Absolute Error</p>
+                <strong>2.55</strong>
+                <span>RMSE: 3.19 | R²: 0.990</span>
+            </div>
+
+        </div>
+        
+        <!-- AI MODEL COMPARISON CHARTS -->
+        <div class="model-charts-grid">
+
+            <div class="model-chart-card">
+                <h3>MAE Comparison</h3>
+                <p>Lower error indicates better predictions.</p>
+                <div class="model-chart-container">
+                    <canvas id="maeChart"></canvas>
+                </div>
+            </div>
+
+            <div class="model-chart-card">
+                <h3>R² Score Comparison</h3>
+                <p>Scores closer to 1 indicate better model fit.</p>
+                <div class="model-chart-container">
+                    <canvas id="r2Chart"></canvas>
+                </div>
+            </div>
+
+        </div>
+
+        <p class="performance-note">
+            Note: These metrics are based on synthetic dataset test splits.
+            They do not represent real-world campus performance.
+        </p>
+
+    </div>
+
 </section>
+
 
     <!-- CAMPUS HEATMAP -->
     <section id="campus-heatmap">

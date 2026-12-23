@@ -1,48 +1,62 @@
 
 # Smart Campus Intelligence System
 
-An AI-powered campus management and prediction platform built using Machine Learning, Python, and Flask.
+An AI-powered campus resource management and prediction platform built using Machine Learning, Python, and Flask.
 
-## Project Overview
+## 1. Project Overview
 
-The Smart Campus Intelligence System uses Machine Learning to analyze and predict campus resource requirements.
+The Smart Campus Intelligence System uses Artificial Intelligence and Machine Learning to analyze campus resources and predict future requirements.
 
-It focuses on three major areas:
+It focuses on three important campus resources:
 
-- **Classroom Intelligence:** Predicts classroom student occupancy.
-- **Canteen Intelligence:** Predicts meal demand based on student attendance and other factors.
-- **Electricity Intelligence:** Predicts electricity consumption across campus buildings.
+- Classroom occupancy
+- Canteen meal demand
+- Electricity consumption
 
-The system also provides an interactive dashboard, campus heatmap, smart alerts, and a What-if Simulator.
+The system provides an interactive dashboard that helps visualize campus data, understand resource usage, and make better resource-management decisions.
 
-## Key Features
+## 2. Key Features
 
-### 1. Classroom Prediction
-- Predicts the expected number of students in a classroom.
-- Considers room capacity, date, time slot, exams, and events.
+### Classroom Intelligence
+- Predicts expected classroom occupancy.
+- Considers room, date, time slot, exams, and events.
 
-### 2. Canteen Demand Prediction
-- Estimates the number of meals required.
-- Considers student attendance, meal type, temperature, exams, and events.
+### Canteen Intelligence
+- Predicts the expected number of meals required.
+- Considers attendance, meal type, temperature, exams, and events.
 
-### 3. Electricity Consumption Prediction
-- Estimates electricity consumption in kWh.
+### Electricity Intelligence
+- Predicts electricity consumption in kWh.
 - Considers building, occupancy, hour, temperature, and events.
 
-### 4. What-if Simulator
+### What-If Simulator
 - Simulates different campus scenarios.
 - Estimates changes in classroom occupancy, canteen demand, and electricity usage.
 
-### 5. Campus Heatmap
-- Displays campus occupancy information visually.
+### Campus Heatmap
+- Visually displays campus occupancy information.
 - Helps identify different occupancy levels.
 
-### 6. Smart Alerts
-- Displays useful alerts based on campus predictions and resource conditions.
+### Smart Alerts
+- Displays alerts based on predictions and resource conditions.
 
-## Machine Learning Models
+### Smart Insights
+- Provides an overview of campus resource conditions.
+- Displays model evaluation metrics and comparisons.
 
-The project uses three Random Forest regression models:
+### Campus Resource Utilization
+- Displays average classroom occupancy.
+- Shows average canteen demand.
+- Displays average electricity consumption using visual indicators.
+
+### Interactive Dashboard
+- Separate navigation pages for different modules.
+- Campus statistics and dataset charts.
+- Model performance comparison charts.
+
+## 3. Machine Learning Models
+
+The project uses three Random Forest Regression models.
 
 | Model | Prediction |
 |---|---|
@@ -50,9 +64,9 @@ The project uses three Random Forest regression models:
 | Canteen Model | Meal demand |
 | Electricity Model | Energy consumption |
 
-## Model Evaluation
+## 4. Model Evaluation
 
-The following results were obtained during testing:
+The models were evaluated using Mean Absolute Error (MAE), Root Mean Squared Error (RMSE), and R-squared (R²).
 
 | Model | MAE | RMSE | R² Score |
 |---|---:|---:|---:|
@@ -60,22 +74,23 @@ The following results were obtained during testing:
 | Canteen | 15.03 | 19.24 | 0.991 |
 | Electricity | 2.55 | 3.19 | 0.990 |
 
-**Note:** These evaluation results are based on synthetically generated test data. They do not establish real-world campus prediction accuracy.
+**Note:** These results are based on synthetically generated datasets and test splits. They do not establish real-world campus prediction accuracy.
 
-## Technologies Used
+## 5. Technologies Used
 
 - Python
 - Flask
 - Scikit-learn
-- Random Forest
+- Random Forest Regression
 - Pandas
 - NumPy
-- HTML
-- CSS
+- HTML5
+- CSS3
 - JavaScript
-- SQLite (if used for supporting project data)
+- Chart.js
+- SQLite
 
-## Project Structure
+## 6. Project Structure
 
 ```text
 Smart-Campus-Intelligence-System/
@@ -88,87 +103,92 @@ Smart-Campus-Intelligence-System/
 ├── models/
 ├── notebooks/
 ├── reports/
+│   └── model_evaluation.txt
 ├── scripts/
 │   ├── generate_data.py
 │   ├── preprocess_data.py
 │   └── check_data.py
 ├── static/
 │   ├── css/
+│   │   └── style.css
 │   └── js/
+│       └── dashboard.js
 ├── templates/
 │   └── index.html
-├── README.md
-└── requirements.txt
+├── .gitignore
+├── requirements.txt
+└── README.md
 ```
 
-## Installation and Execution
+## 7. Installation and Execution
 
-### 1. Clone the repository
+### Step 1: Clone the repository
 
 ```bash
 git clone YOUR_GITHUB_REPOSITORY_URL
 ```
 
-### 2. Open the project folder
+### Step 2: Open the project directory
 
 ```bash
 cd Smart-Campus-Intelligence-System
 ```
 
-### 3. Create a virtual environment
+### Step 3: Create a virtual environment
 
 ```bash
 python -m venv venv
 ```
 
-### 4. Activate the environment (Windows)
+### Step 4: Activate the environment (Windows PowerShell)
 
 ```powershell
-.\venv\Scripts\Activate
+.\venv\Scripts\Activate.ps1
 ```
 
-### 5. Install dependencies
+### Step 5: Install dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### 6. Run the application
+### Step 6: Run the application
 
 ```bash
 python app.py
 ```
 
-### 7. Open in your browser
+### Step 7: Open the application
 
-```text
+Visit the following address in your browser:
+
 http://127.0.0.1:5000
-```
 
-## Dataset Information
+## 8. Dataset Information
 
-The project uses synthetically generated campus datasets for model development and testing.
+The project uses synthetically generated datasets for model training, testing, and evaluation.
 
 The datasets cover:
+
 - Classroom occupancy
 - Canteen meal demand
 - Electricity consumption
 
-Real-time sensor integration and actual campus data collection are potential future improvements.
+The use of synthetic data allows the system to demonstrate prediction and analytics workflows without requiring access to private campus records.
 
-## Future Enhancements
+## 9. Future Enhancements
 
 - Integration with real-time campus sensors.
-- Live attendance and occupancy data.
-- Improved prediction models.
-- Advanced analytics and reporting.
+- Live attendance and occupancy monitoring.
+- Integration with actual campus datasets.
+- Improved prediction accuracy using real-world data.
 - Automated resource optimization.
-- Separate interactive pages for dashboard sections.
+- Advanced analytics and downloadable reports.
 
-## Project Status
+## 10. Project Status
 
-Developed as an AIML college project.
+Developed as an Artificial Intelligence and Machine Learning college project.
 
-## Developed By
+## 11. Developed By
 
 Smart Campus Intelligence System Team

@@ -11,21 +11,66 @@ document.getElementById("currentDate").textContent =
 
 // LOAD CAMPUS OVERVIEW
 
+
+// LOAD CAMPUS OVERVIEW
+
 async function loadOverview() {
     try {
         const response = await fetch("/api/overview");
         const data = await response.json();
 
+        // Average statistics
         document.getElementById("avgOccupancy").textContent =
-            data.average_occupancy;
+            Number(data.average_occupancy).toFixed(1);
 
         document.getElementById("avgMeals").textContent =
-            data.average_meals;
+            Number(data.average_meals).toFixed(2);
 
         document.getElementById("avgEnergy").textContent =
-            data.average_energy;
+            Number(data.average_energy).toFixed(2);
 
-        new Chart(document.getElementById("recordsChart"), {
+        // Dataset record counts
+        document.getElementById("classroomRecords").textContent =
+            Number(data.classroom_records).toLocaleString() + " Records";
+
+        document.getElementById("canteenRecords").textContent =
+            Number(data.canteen_records).toLocaleString() + " Records";
+
+        document.getElementById("electricityRecords").textContent =
+            Number(data.electricity_records).toLocaleString() + " Records";
+                // Campus Resource Utilization
+
+        const classroomValue = Number(data.average_occupancy);
+        const canteenValue = Number(data.average_meals);
+        const energyValue = Number(data.average_energy);
+
+        document.getElementById("classroomUsage").textContent =
+            classroomValue.toFixed(1) + " students";
+
+        document.getElementById("canteenUsage").textContent =
+            canteenValue.toFixed(1) + " meals";
+
+        document.getElementById("energyUsage").textContent =
+            energyValue.toFixed(2) + " kWh";
+
+        // Visual indicators (relative display scale)
+
+        document.getElementById("classroomBar").style.width =
+            Math.min((classroomValue / 100) * 100, 100) + "%";
+
+        document.getElementById("canteenBar").style.width =
+            Math.min((canteenValue / 500) * 100, 100) + "%";
+
+        document.getElementById("energyBar").style.width =
+            Math.min((energyValue / 100) * 100, 100) + "%";
+        // Dataset chart
+        const chartCanvas = document.getElementById("recordsChart");
+
+        if (window.recordsChart instanceof Chart) {
+            window.recordsChart.destroy();
+        }
+
+        window.recordsChart = new Chart(chartCanvas, {
             type: "bar",
             data: {
                 labels: [
@@ -41,16 +86,35 @@ async function loadOverview() {
                         data.electricity_records
                     ],
                     backgroundColor: [
-                        "#4776ed",
+                        "#6366f1",
                         "#21b994",
                         "#f2a64a"
                     ],
-                    borderRadius: 8
+                    borderRadius: 10,
+                    barThickness: 65
                 }]
             },
             options: {
                 responsive: true,
-                maintainAspectRatio: false
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: "top"
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: {
+                            color: "#edf0f7"
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        }
+                    }
+                }
             }
         });
 
@@ -58,6 +122,7 @@ async function loadOverview() {
         console.error("Overview error:", error);
     }
 }
+
 
 // SMART CAMPUS INSIGHTS
 
@@ -349,3 +414,76 @@ document.querySelectorAll(".sidebar nav a").forEach(link => {
 // Open the selected page or Dashboard by default
 const initialPage = window.location.hash.substring(1) || "overview";
 showPage(initialPage);
+
+// =================================
+// AI MODEL COMPARISON CHARTS
+// =================================
+
+function loadModelComparisonCharts() {
+
+    const maeCanvas = document.getElementById("maeChart");
+    const r2Canvas = document.getElementById("r2Chart");
+
+    if (!maeCanvas || !r2Canvas || !window.Chart) {
+        return;
+    }
+
+    // MAE Comparison
+    new Chart(maeCanvas, {
+        type: "bar",
+        data: {
+            labels: ["Classroom", "Canteen", "Electricity"],
+            datasets: [{
+                label: "Mean Absolute Error",
+                data: [5.19, 15.03, 2.55],
+                backgroundColor: ["#4776ed", "#21b994", "#f2a64a"],
+                borderRadius: 8
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+
+    // R2 Score Comparison
+    new Chart(r2Canvas, {
+        type: "bar",
+        data: {
+            labels: ["Classroom", "Canteen", "Electricity"],
+            datasets: [{
+                label: "R² Score",
+                data: [0.898, 0.991, 0.990],
+                backgroundColor: ["#4776ed", "#21b994", "#f2a64a"],
+                borderRadius: 8
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    min: 0,
+                    max: 1
+                }
+            }
+        }
+    });
+}
+
+loadModelComparisonCharts();
