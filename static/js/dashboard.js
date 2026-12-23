@@ -59,6 +59,60 @@ async function loadOverview() {
     }
 }
 
+// SMART CAMPUS INSIGHTS
+
+const campusInsights = {};
+
+function updateCampusInsight(type, prediction, payload, unit) {
+
+    let message = "";
+
+    if (type === "classroom") {
+
+        const capacity = Number(payload.capacity);
+
+        if (prediction > capacity) {
+            message = `High demand! AI predicts ${prediction} students, but room capacity is only ${capacity}. Consider arranging a larger classroom.`;
+        }
+        else if (prediction >= capacity * 0.85) {
+            message = `The classroom may be nearly full with ${prediction} predicted students. Keep an alternative room ready.`;
+        }
+        else {
+            message = `AI predicts ${prediction} students for a room with ${capacity} seats. Current capacity appears sufficient.`;
+        }
+
+        document.getElementById("classroomInsight").textContent = message;
+    }
+
+    else if (type === "canteen") {
+
+        const attendance = Number(payload.student_attendance);
+
+        message = `AI predicts demand for ${prediction} meals. Plan ingredients and preparation around this estimate, and confirm attendance before final preparation.`;
+
+        if (prediction > attendance) {
+            message += " Predicted demand is higher than the expected attendance, so review the inputs.";
+        }
+
+        document.getElementById("canteenInsight").textContent = message;
+    }
+
+    else if (type === "electricity") {
+
+        const occupancy = Number(payload.occupancy);
+
+        message = `Predicted electricity consumption is ${prediction} ${unit}. Coordinate lighting and air conditioning with the expected occupancy of ${occupancy} people, and switch off unused equipment.`;
+
+        document.getElementById("energyInsight").textContent = message;
+    }
+
+    campusInsights[type] = message;
+
+    const overall = document.getElementById("overallInsight");
+
+    overall.textContent = Object.values(campusInsights).join(" | ");
+}
+
 
 // COMMON API REQUEST
 
@@ -83,7 +137,17 @@ async function sendPrediction(url, payload, resultId) {
         }
 
         resultBox.textContent =
-            `Predicted result: ${data.prediction} ${data.unit}`;
+    `Predicted result: ${data.prediction} ${data.unit}`;
+
+if (resultId === "classroomResult") {
+    updateCampusInsight("classroom", Number(data.prediction), payload, data.unit);
+}
+else if (resultId === "canteenResult") {
+    updateCampusInsight("canteen", Number(data.prediction), payload, data.unit);
+}
+else if (resultId === "electricityResult") {
+    updateCampusInsight("electricity", Number(data.prediction), payload, data.unit);
+}
 
     } catch (error) {
         resultBox.textContent = "Error: " + error.message;
