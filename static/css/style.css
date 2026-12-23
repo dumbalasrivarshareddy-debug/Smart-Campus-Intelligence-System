@@ -776,3 +776,36 @@ footer {
         grid-template-columns: 1fr;
     }
 }
+
+/* =================================
+   SINGLE PAGE DASHBOARD NAVIGATION
+================================= */
+
+.main-content > section {
+    display: none;
+    margin-bottom: 0;
+    animation: pageFadeIn 0.3s ease;
+}
+
+.main-content > section.active-page {
+    display: block;
+}
+
+.sidebar nav a.active {
+    background: #3156a5;
+    color: #ffffff;
+    font-weight: bold;
+    box-shadow: 0 4px 12px rgba(49, 86, 165, 0.3);
+}
+
+@keyframes pageFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}

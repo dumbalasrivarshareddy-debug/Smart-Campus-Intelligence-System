@@ -161,16 +161,24 @@ document.getElementById("classroomForm").addEventListener(
     "submit", function(event) {
 
         event.preventDefault();
-
-        const payload = {
-            room_id: document.getElementById("roomId").value,
+        console.log("Classroom payload:", {
+             room_id: document.getElementById("roomId").value,
             capacity: document.getElementById("capacity").value,
             date: document.getElementById("classDate").value,
             time_slot: document.getElementById("timeSlot").value,
             hour: document.getElementById("classHour").value,
             is_exam: document.getElementById("classExam").value,
             is_event: document.getElementById("classEvent").value
-        };
+        });
+        const payload = {
+    room_id: document.getElementById("roomId").value,
+    capacity: Number(document.getElementById("capacity").value),
+    date: document.getElementById("classDate").value,
+    time_slot: document.getElementById("timeSlot").value,
+    hour: Number(document.getElementById("classHour").value),
+    is_exam: Number(document.getElementById("classExam").value),
+    is_event: Number(document.getElementById("classEvent").value)
+};
 
         sendPrediction(
             "/api/predict/classroom",
@@ -189,13 +197,13 @@ document.getElementById("canteenForm").addEventListener(
         event.preventDefault();
 
         const payload = {
-            date: document.getElementById("canteenDate").value,
-            meal_type: document.getElementById("mealType").value,
-            student_attendance: document.getElementById("attendance").value,
-            temperature: document.getElementById("temperature").value,
-            is_exam: document.getElementById("canteenExam").value,
-            is_event: document.getElementById("canteenEvent").value
-        };
+    date: document.getElementById("canteenDate").value,
+    meal_type: document.getElementById("mealType").value,
+    student_attendance: Number(document.getElementById("attendance").value),
+    temperature: Number(document.getElementById("temperature").value),
+    is_exam: Number(document.getElementById("canteenExam").value),
+    is_event: Number(document.getElementById("canteenEvent").value)
+};
 
         sendPrediction(
             "/api/predict/canteen",
@@ -214,13 +222,13 @@ document.getElementById("electricityForm").addEventListener(
         event.preventDefault();
 
         const payload = {
-            building: document.getElementById("building").value,
-            date: document.getElementById("energyDate").value,
-            hour: document.getElementById("energyHour").value,
-            occupancy: document.getElementById("energyOccupancy").value,
-            temperature: document.getElementById("energyTemperature").value,
-            is_event: document.getElementById("energyEvent").value
-        };
+    building: document.getElementById("building").value,
+    date: document.getElementById("energyDate").value,
+    hour: Number(document.getElementById("energyHour").value),
+    occupancy: Number(document.getElementById("energyOccupancy").value),
+    temperature: Number(document.getElementById("energyTemperature").value),
+    is_event: Number(document.getElementById("energyEvent").value)
+};
 
         sendPrediction(
             "/api/predict/electricity",
@@ -286,3 +294,58 @@ document.getElementById("simulateButton").addEventListener(
 // START DASHBOARD
 
 loadOverview();
+
+// =================================
+// SIDEBAR PAGE NAVIGATION
+// =================================
+
+function showPage(pageId) {
+    const sections = document.querySelectorAll(".main-content > section");
+    const navLinks = document.querySelectorAll(".sidebar nav a");
+
+    const selectedPage = document.getElementById(pageId);
+
+    if (!selectedPage) {
+        return;
+    }
+
+    // Hide all sections
+    sections.forEach(section => {
+        section.classList.remove("active-page");
+    });
+
+    // Show selected section
+    selectedPage.classList.add("active-page");
+
+    // Update active sidebar link
+    navLinks.forEach(link => {
+        link.classList.toggle(
+            "active",
+            link.getAttribute("href") === "#" + pageId
+        );
+    });
+
+    // Update browser URL
+    history.replaceState(null, "", "#" + pageId);
+
+    // Resize charts when their page becomes visible
+    if (window.Chart) {
+        Object.values(Chart.instances).forEach(chart => {
+            chart.resize();
+        });
+    }
+}
+
+// Sidebar click events
+document.querySelectorAll(".sidebar nav a").forEach(link => {
+    link.addEventListener("click", function (event) {
+        event.preventDefault();
+
+        const pageId = this.getAttribute("href").substring(1);
+        showPage(pageId);
+    });
+});
+
+// Open the selected page or Dashboard by default
+const initialPage = window.location.hash.substring(1) || "overview";
+showPage(initialPage);
